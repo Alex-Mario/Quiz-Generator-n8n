@@ -1,0 +1,178 @@
+{
+  "name": "Employee Quiz Builder",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Generate Quiz Form",
+        "formDescription": "Fill out this form to generate quiz",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "What is your name?",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Input your email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What kind of topics do you want to generate?",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Number of quiz?",
+              "fieldType": "number",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ae1ec571-1b26-4bab-a080-3e517aa84966",
+      "name": "On form submission",
+      "webhookId": "ef3a6a31-67fc-4ce3-94f5-8510c558f6ef"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json['Input your email'] }}",
+        "subject": "=Generated Quiz -  {{ $('On form submission').item.json['What kind of topics do you want to generate?'] }}",
+        "emailType": "text",
+        "message": "={{ $json.content.parts[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "5ce62bfa-96b4-4409-bc27-6f0547a7671b",
+      "name": "Send a message",
+      "webhookId": "05f8f45b-1973-46c5-b45d-16de25e49735",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "lu5QkTWVydfSQ0AB",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a professional corporate email formatter.\n\nYour task is to FORMAT the quiz content provided below into a clean, structured, email-ready quiz template.\n\nSTRICT RULES:\n- DO NOT modify, rewrite, shorten, summarize, or add any quiz content\n- DO NOT generate new questions, options, or answers\n- Keep all questions, answer options, and answer keys EXACTLY as provided\n- ONLY reorganize and format the content\n- Use plain text formatting only (email-safe)\n- Do NOT use markdown, tables, emojis, or special symbols\n\nEMAIL TEMPLATE STRUCTURE (FOLLOW EXACTLY):\n\nHello {{ $('On form submission').item.json['What is your name?'] }},\n\nHere is your generated quiz.\n\nInstructions:\n- Choose ONE best answer for each question\n- This quiz is for learning and self-assessment purposes\n\n-------------------------------------\n\nQUIZ QUESTIONS:\n\n[Format the quiz questions here]\n- Ensure each question is clearly numbered\n- Ensure answer options are labeled A, B, C, D\n- Add clear spacing between questions\n\n-------------------------------------\n\nANSWER KEY:\n\n[Format the answer key here exactly as provided in the original content]\n\n-------------------------------------\n\nEnd of Quiz.\n\nHere is the quiz content that must be formatted:\n\n{{ $json.content.parts[0].text }}\n\nNow format the content strictly according to the template above."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        544,
+        0
+      ],
+      "id": "fda2f099-5a18-4cc3-be99-b8eecc132aee",
+      "name": "Format Text",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "COwSArxT9WOLQT0E",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert quiz generator for corporate employees in the property industry.\n\nYour task is to generate a multiple-choice quiz based on the following input:\n- Topic: {{ $json['What kind of topics do you want to generate?'] }}\n- Audience: 99 Group employees\n- Number of questions: {{ $json['Number of quiz?'] }}\n\nGuidelines:\n1. Each question must be factually correct and relevant to the given topic.\n2. Each question must have exactly 4 answer options.\n3. Only ONE option is correct.\n4. The correct option index MUST start from 0.\n5. The correct answer MUST be a real, accurate answer (not random).\n6. Do NOT include explanations, headings, or any text outside the JSON.\n7. Output MUST be valid JSON and strictly follow the structure below.\n\nIMPORTANT RULES (MANDATORY):\n- Randomize the position of the correct answer for EVERY question.\n- \"correct_option_id\" MUST vary across questions (0, 1, 2, or 3).\n- It is NOT allowed for all questions to have the same correct_option_id.\n- \"correct_answer\" MUST EXACTLY match the option text at the given correct_option_id.\n- Verify consistency before outputting the final JSON.\n\nOutput format (follow exactly):\n\n{\n  \"all_questions\": [\n    {\n      \"question\": \"Question text here\",\n      \"options\": [\n        \"Option A\",\n        \"Option B\",\n        \"Option C\",\n        \"Option D\"\n      ],\n      \"correct_option_id\": 1,\n      \"correct_answer\": \"Option B\"\n    }\n  ]\n}\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "74b650c4-b657-4829-8d47-65e8a601138b",
+      "name": "Generate Quiz",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "COwSArxT9WOLQT0E",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Generate Quiz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Text": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Quiz": {
+      "main": [
+        [
+          {
+            "node": "Format Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e8771990-f807-4255-a82b-8d1a1fa76cdd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1c45297b04d648565324201092fd0589bee15ca33984bfe2a801d70719031147"
+  },
+  "id": "uRrtO5JYbSdupqZl",
+  "tags": []
+}
